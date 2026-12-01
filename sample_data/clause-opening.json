@@ -1,0 +1,158 @@
+{
+  "publication": "clause-opening-sheet",
+  "expected_cursor": 0,
+  "changes": [
+    {
+      "id": "clause-001",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "label": "夜班东翼装修许可第六条",
+        "text": "夜班东翼装修限音作业至二十三点四十五。施工升降机由招商主管签领。",
+        "scope": "loquat-plaza",
+        "attributes": {
+          "wings": [
+            "east",
+            "mezzanine"
+          ],
+          "work_types": [
+            "low-noise",
+            "lining"
+          ],
+          "work_starts": "2030-06-05T14:00:00Z",
+          "work_ends": "2030-06-05T15:45:00Z",
+          "max_dba": 65
+        },
+        "terms": [
+          "装修"
+        ],
+        "groups": [
+          "clause-desk"
+        ]
+      }
+    },
+    {
+      "id": "clause-004",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "label": "夜班东翼装修许可第六条 / exception",
+        "text": "夜班东翼装修限音作业至二十三点四十五。施工升降机由招商主管签领。",
+        "scope": "loquat-plaza",
+        "attributes": {
+          "wings": [
+            "east",
+            "mezzanine"
+          ],
+          "work_types": [
+            "low-noise",
+            "lining"
+          ],
+          "work_starts": "2030-06-05T14:00:00Z",
+          "work_ends": "2030-06-05T15:45:00Z",
+          "max_dba": 45
+        },
+        "terms": [
+          "装修"
+        ]
+      }
+    },
+    {
+      "id": "clause-010",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "label": "夜班东翼装修许可第六条 / affiliate only",
+        "text": "夜班东翼装修限音作业至二十三点四十五。施工升降机由招商主管签领。",
+        "scope": "loquat-plaza",
+        "attributes": {
+          "wings": [
+            "east",
+            "mezzanine"
+          ],
+          "work_types": [
+            "low-noise",
+            "lining"
+          ],
+          "work_starts": "2030-06-05T14:00:00Z",
+          "work_ends": "2030-06-05T15:45:00Z",
+          "max_dba": 65
+        },
+        "groups": [
+          "regional-supervisor"
+        ]
+      }
+    },
+    {
+      "id": "clause-018",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "label": "夜班东翼装修许可第六条 / next schedule",
+        "text": "夜班东翼装修限音作业至二十三点四十五。施工升降机由招商主管签领。",
+        "scope": "loquat-plaza",
+        "attributes": {
+          "wings": [
+            "east",
+            "mezzanine"
+          ],
+          "work_types": [
+            "low-noise",
+            "lining"
+          ],
+          "work_starts": "2030-06-05T14:00:00Z",
+          "work_ends": "2030-06-05T15:45:00Z",
+          "max_dba": 65
+        },
+        "valid_from": "2030-06-07T09:00:00Z"
+      }
+    },
+    {
+      "id": "clause-025",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "label": "夜班东翼装修许可第六条 / previous schedule",
+        "text": "夜班东翼装修限音作业至二十三点四十五。施工升降机由招商主管签领。",
+        "scope": "loquat-plaza",
+        "attributes": {
+          "wings": [
+            "east",
+            "mezzanine"
+          ],
+          "work_types": [
+            "low-noise",
+            "lining"
+          ],
+          "work_starts": "2030-06-05T14:00:00Z",
+          "work_ends": "2030-06-05T15:45:00Z",
+          "max_dba": 65
+        },
+        "valid_until": "2030-06-05T13:58:00Z"
+      }
+    },
+    {
+      "id": "clause-031",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "label": "夜班东翼装修许可第六条 / neighboring region",
+        "text": "夜班东翼装修限音作业至二十三点四十五。施工升降机由招商主管签领。",
+        "scope": "separate-branch",
+        "attributes": {
+          "wings": [
+            "east",
+            "mezzanine"
+          ],
+          "work_types": [
+            "low-noise",
+            "lining"
+          ],
+          "work_starts": "2030-06-05T14:00:00Z",
+          "work_ends": "2030-06-05T15:45:00Z",
+          "max_dba": 65
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "publication": "clause-stop-notice",
+  "expected_cursor": 1,
+  "changes": [
+    {
+      "id": "pause-clause-001",
+      "kind": "block",
+      "op": "put",
+      "body": {
+        "scope": "loquat-plaza",
+        "target": "clause-001",
+        "valid_from": "2030-06-05T14:00:00Z"
+      }
+    },
+    {
+      "id": "clause-incomplete",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "scope": "loquat-plaza",
+        "label": "",
+        "attributes": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fitoutguide"
+version = "1.0.0"
+requires-python = ">=3.12"
+description = "商场装修夜间施工权限问答"
+
+[project.scripts]
+fitoutguide = "fitoutguide.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

@@ -1,0 +1,1 @@
+"""Fitout dialogue."""
