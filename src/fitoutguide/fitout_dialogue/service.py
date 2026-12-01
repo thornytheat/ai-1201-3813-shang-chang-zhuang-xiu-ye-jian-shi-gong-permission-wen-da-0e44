@@ -7,7 +7,8 @@ from .contracts import InputProblem, Request, checked_facts, instant, key, token
 def parse(payload, fields, *, clock=None):
     if not isinstance(payload, dict):
         raise InputProblem('expected_object', 'request')
-    allowed = {'text', 'subject', 'mall', 'at', 'facts', 'limit', 'conversation', 'request_id'}
+    from ..settings import ORDER_FIELDS
+    allowed = {'text', 'subject', 'mall', 'at', 'facts', 'limit', 'conversation', 'request_id'} | ORDER_FIELDS
     if extra := sorted(payload.keys() - allowed):
         raise InputProblem('unknown_request_field', extra[0])
     text = payload.get('text', '')

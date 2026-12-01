@@ -1,0 +1,63 @@
+{
+  "publication": "fitout-order-sheet",
+  "expected_cursor": 1,
+  "changes": [
+    {
+      "id": "order-clause-east",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "label": "东翼多工序装修许可 / 全程",
+        "text": "东翼限音装修可在二十二时至二十三点四十五分之间作业，各工序共用北侧围挡。",
+        "scope": "loquat-plaza",
+        "attributes": {
+          "wings": ["east"],
+          "work_types": ["low-noise", "lining", "sanding"],
+          "work_starts": "2030-06-05T14:00:00Z",
+          "work_ends": "2030-06-05T15:45:00Z",
+          "max_dba": 65
+        },
+        "terms": ["装修"],
+        "groups": ["clause-desk"]
+      }
+    },
+    {
+      "id": "order-clause-east-strict",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "label": "东翼多工序装修许可 / 严格声级",
+        "text": "东翼低噪工序可在二十二时起作业，声级不得超过四十五分贝。",
+        "scope": "loquat-plaza",
+        "attributes": {
+          "wings": ["east"],
+          "work_types": ["low-noise"],
+          "work_starts": "2030-06-05T14:00:00Z",
+          "work_ends": "2030-06-05T15:45:00Z",
+          "max_dba": 45
+        },
+        "terms": ["装修"],
+        "groups": ["clause-desk"]
+      }
+    },
+    {
+      "id": "order-clause-east-restricted",
+      "kind": "clause",
+      "op": "put",
+      "body": {
+        "label": "东翼多工序装修许可 / 区域主管排程参考",
+        "text": "东翼限音装修可在整晚作业，供区域主管排程参考。",
+        "scope": "loquat-plaza",
+        "attributes": {
+          "wings": ["east"],
+          "work_types": ["low-noise", "lining", "sanding"],
+          "work_starts": "2030-06-05T14:00:00Z",
+          "work_ends": "2030-06-05T17:00:00Z",
+          "max_dba": 65
+        },
+        "terms": ["装修"],
+        "groups": ["regional-supervisor"]
+      }
+    }
+  ]
+}

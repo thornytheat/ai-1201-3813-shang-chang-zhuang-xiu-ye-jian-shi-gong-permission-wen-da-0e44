@@ -26,6 +26,15 @@ docker compose exec -T app fitoutguide switch --generation 1 --cursor 2
 
 `publish` 接受 `--from -` 读取标准输入。退出码 2 表示业务字段无法验证，3 表示游标或幂等标记冲突，4 表示输入文件或状态库不可用。JSON 回执的主列表为 `permit_citations`。在已有数据的库中发布时，应先读取 `status` 并更新变更单里的 `expected_cursor`。
 
+多工序装修单在 `ask-permit` 请求里加 `operations` 字段，按整单排程并整单签收。样例：
+
+```sh
+docker compose exec -T app fitoutguide publish --from sample_data/fitout-order-sheet.json
+docker compose exec -T app fitoutguide ask-permit --from sample_data/fitout-order-request.json --groups clause-desk
+```
+
+`fitout-order-sheet.json` 的 `expected_cursor` 假定库中已有开库资料；空库直接发布前请先读 `status`。字段与规则见 [docs/SPEC.md](docs/SPEC.md) 的「多工序装修单」。整单签收用 `record-permit-check --ticket <回执> --choice whole-order --scope loquat-plaza --groups clause-desk`；任一工序依据过期时返回 `send-to-night-supervisor` 并转值班复核。
+
 本地 Python 3.12 也可直接运行 `pip install -r requirements.txt`、`pip install --no-deps -e .`、`fitoutguide seed` 和 `fitoutguide demo`。默认数据库路径 `state/fitoutguide.sqlite`，可用环境变量 `APP_DB` 或 CLI `--db` 指定。
 
 ## HTTP 入口

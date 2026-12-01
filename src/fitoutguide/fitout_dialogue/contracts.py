@@ -25,6 +25,7 @@ class Request:
     limit: int
     conversation: str | None
     request_id: str | None
+    operations: tuple = ()
 
 
 class InputProblem(ValueError):

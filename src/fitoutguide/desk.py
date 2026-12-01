@@ -9,6 +9,8 @@ from .works_retrieval.service import recall_channel_receipt, retrieve
 from .contractor_scope.service import duty_review, evaluate
 from .permit_citations.contracts import Principal
 from .permit_citations.service import approval_deadline, choose, decision_envelope, review_offer, verify_handover
+from .fitout_order import request as order_request
+from .fitout_order import service as order_service
 from .nightshift_book import service as journal
 
 
@@ -45,6 +47,11 @@ class Desk:
             identity, prior = journal.check_replay(con, request, principal, view, payload)
             if prior is not None:
                 return prior
+            ordered = order_request.attach(request, payload)
+            if ordered is not None:
+                request = ordered
+                decision = order_service.order_decision(request, view, principal.groups)
+                return journal.file_receipt(con, decision, request, principal, view, payload, identity)
             context, mode = journal.context_from(con, request, principal, view)
             followup = request.text.casefold().startswith(('what about', 'and ', '那', '还有'))
             inherited = context if followup else None

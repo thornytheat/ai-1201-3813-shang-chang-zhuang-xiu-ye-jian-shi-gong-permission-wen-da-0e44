@@ -69,7 +69,8 @@ def summarize(con, principal, scope, view):
         counters[action] = counters.get(action, 0) + 1
     return {'counts': counters, 'cursor': view.cursor, 'generation': view.generation,
             'duty_readings': duty_readings(con, scope, principal, view.cursor),
-            'recent_handovers': handover_history(con, principal, scope, view.cursor)}
+            'recent_handovers': handover_history(con, principal, scope, view.cursor),
+            'recent_order_checks': order_check_history(con, principal, scope, view.cursor)}
 
 
 THREAD_DDL = """
@@ -124,6 +125,12 @@ CREATE TABLE IF NOT EXISTS clause_duty_projection (
     permit_sound_ceiling REAL,
     PRIMARY KEY(receipt, choice_id)
 );
+CREATE TABLE IF NOT EXISTS clause_order_placement (
+    receipt TEXT NOT NULL REFERENCES clause_receipts(ticket) ON DELETE CASCADE,
+    operation TEXT NOT NULL, clause TEXT NOT NULL, hoarding TEXT,
+    scheduled_start TEXT NOT NULL, scheduled_end TEXT NOT NULL,
+    PRIMARY KEY(receipt, operation)
+);
 """
 
 
@@ -145,6 +152,14 @@ def store_duty_projection(con, ticket, outcome):
         con.execute(
             'INSERT INTO clause_duty_projection VALUES (?,?,?,?,?,?,?,?,?)',
             (ticket, choice['id'], position, choice['label'], choice['source'], choice['value'], *detail),
+        )
+    if outcome.get('order') is None:
+        return
+    for item in outcome['order'].get('placements', ()):
+        con.execute(
+            'INSERT OR IGNORE INTO clause_order_placement VALUES (?,?,?,?,?,?)',
+            (ticket, item['operation'], item['clause'], item['hoarding'],
+             item['scheduled_start'], item['scheduled_end']),
         )
 
 
@@ -172,6 +187,12 @@ CREATE TABLE IF NOT EXISTS clause_duty_acceptance (
     PRIMARY KEY(origin, clause_choice)
 );
 CREATE INDEX IF NOT EXISTS clause_handover_clock ON clause_duty_acceptance(checked_at);
+CREATE TABLE IF NOT EXISTS clause_order_acceptance (
+    origin TEXT PRIMARY KEY REFERENCES clause_receipts(ticket) ON DELETE CASCADE,
+    operator_subject TEXT NOT NULL, checked_at TEXT NOT NULL,
+    action TEXT NOT NULL, reason TEXT, expired TEXT NOT NULL,
+    placements TEXT NOT NULL
+);
 """
 
 
@@ -180,6 +201,8 @@ def register_handover(con, receipt, choice, scope, view, principal, moment):
     source = open_receipt(con, receipt, principal, view)
     if source is None or source['mall'] != scope:
         raise InputProblem('unknown_or_invalidated_receipt', 'receipt')
+    if source.get('order') is not None:
+        return register_order_check(con, receipt, choice, source, view, principal, moment)
     limit = source['decision_window']['valid_by_choice'].get(choice)
     if limit is not None and not source['as_of'] <= moment.isoformat() < limit:
         raise InputProblem('handover_outside_current_proof_window', 'choice')
@@ -202,6 +225,46 @@ def register_handover(con, receipt, choice, scope, view, principal, moment):
              'permit_action':json.loads(recorded['permit_action']), 'cursor':view.cursor}
 
 
+def register_order_check(con, receipt, choice, source, view, principal, moment):
+    """Sign or refuse a whole order; one expired operation refuses the order.
+
+    A refusal is persisted as a referral to the night supervisor so the duty
+    desk can see it later; it carries the operations whose basis had lapsed.
+    """
+    order = source['order']
+    acceptance = order.get('acceptance_choice') or order.get('acceptance') or 'whole-order'
+    if choice != acceptance:
+        raise InputProblem('not_on_clause_decision', 'choice')
+    cited = {entry.get('clause') for entry in source['permit_citations']}
+    if cited & view.masked:
+        raise ShiftConflict('clause_choice_on_operational_hold', head=view.cursor)
+    if not order.get('feasible') or not source['permit_citations']:
+        raise InputProblem('order_not_schedulable', 'receipt')
+    if moment.isoformat() < source['as_of']:
+        raise InputProblem('handover_outside_current_proof_window', 'choice')
+    limits = source['decision_window'].get('valid_by_operation', {})
+    expired = sorted(operation for operation, limit in limits.items() if moment.isoformat() >= limit)
+    action = 'send-to-night-supervisor' if expired else 'record-permit-check'
+    reason = 'whole_order_proof_expired' if expired else None
+    status = con.execute(
+        'INSERT OR IGNORE INTO clause_order_acceptance '
+        '(origin,operator_subject,checked_at,action,reason,expired,placements) VALUES (?,?,?,?,?,?,?)',
+        (receipt, principal.subject, moment.isoformat(), action, reason,
+         serialize(expired), serialize(order.get('placements', []))),
+    )
+    recorded = con.execute('SELECT * FROM clause_order_acceptance WHERE origin=?', (receipt,)).fetchone()
+    return {
+        'receipt': receipt, 'clause_choice': choice,
+        'action': recorded['action'], 'label': '夜班许可整单交接',
+        'first_checked_at': recorded['checked_at'],
+        'changed': status.rowcount == 1,
+        'reason': recorded['reason'],
+        'expired_operations': json.loads(recorded['expired']),
+        'placements': json.loads(recorded['placements']),
+        'cursor': view.cursor,
+    }
+
+
 def handover_history(con, principal, scope, cursor):
     query = """SELECT h.clause_choice, h.checked_at, h.permit_action
         FROM clause_duty_acceptance h JOIN clause_receipts r ON r.ticket=h.origin
@@ -211,9 +274,18 @@ def handover_history(con, principal, scope, cursor):
     return [dict(row) | {'permit_action':json.loads(row['permit_action'])} for row in values]
 
 
+def order_check_history(con, principal, scope, cursor):
+    query = """SELECT h.origin, h.checked_at, h.action, h.reason, h.expired
+        FROM clause_order_acceptance h JOIN clause_receipts r ON r.ticket=h.origin
+        WHERE r.scope=? AND r.subject=? AND r.audience=? AND r.cursor=?
+        ORDER BY h.checked_at DESC, h.origin LIMIT 40"""
+    values = con.execute(query, (scope, principal.subject, audience_signature(principal.groups), cursor))
+    return [dict(row) | {'expired_operations': json.loads(row['expired'])} for row in values]
+
 
 def safety_changed(result, view):
-    return any(choice['id'] in view.masked for choice in result.get('permit_citations', ()))
+    return any(choice.get('clause', choice['id']) in view.masked
+               for choice in result.get('permit_citations', ()))
 
 
 def potential_expiry(result, at):

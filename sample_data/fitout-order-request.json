@@ -1,0 +1,40 @@
+{
+  "text": "装修",
+  "subject": "preview-operator",
+  "mall": "loquat-plaza",
+  "at": "2030-06-05T14:00:00Z",
+  "facts": {
+    "wing": "east",
+    "work_type": "low-noise",
+    "noise_dba": 58
+  },
+  "margin_minutes": 10,
+  "operations": [
+    {
+      "id": "demo",
+      "work_type": "low-noise",
+      "noise_dba": 58,
+      "declared_from": "2030-06-05T14:00:00Z",
+      "declared_until": "2030-06-05T15:45:00Z",
+      "duration_minutes": 20
+    },
+    {
+      "id": "lining",
+      "work_type": "lining",
+      "noise_dba": 60,
+      "declared_from": "2030-06-05T14:00:00Z",
+      "declared_until": "2030-06-05T15:45:00Z",
+      "duration_minutes": 25
+    },
+    {
+      "id": "sanding",
+      "work_type": "sanding",
+      "noise_dba": 62,
+      "declared_from": "2030-06-05T14:00:00Z",
+      "declared_until": "2030-06-05T15:45:00Z",
+      "duration_minutes": 20
+    }
+  ],
+  "limit": 3,
+  "request_id": "order-preview"
+}
